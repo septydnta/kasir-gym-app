@@ -194,4 +194,29 @@ class CashierMemberController extends Controller
             ->route("kasir.pos.harian")
             ->with("success", "Tiket berhasil dijual dan kunjungan tercatat!");
     }
+
+    public function generateActivationCode(Member $member, Request $request)
+    {
+        $chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $plainCode = '';
+        for ($i = 0; $i < 8; $i++) {
+            $plainCode .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+
+        $member->update([
+            'activation_code' => \Illuminate\Support\Facades\Hash::make($plainCode),
+            'activation_code_expires_at' => now()->addHours(24),
+        ]);
+
+        \App\Models\ActivityLog::create([
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
+            'action_type' => 'GENERATE_ACTIVATION_CODE',
+            'description' => "Membuat kode aktivasi mobile untuk member {$member->member_code} ({$member->name})",
+            'ip_address' => $request->ip(),
+        ]);
+
+        return back()->with('activation_code', $plainCode)
+            ->with('activation_expires_at', now()->addHours(24)->translatedFormat('d M Y H:i'))
+            ->with('success', "Kode aktivasi berhasil dibuat! Berikan kode ini ke member: {$plainCode} (Berlaku 24 jam).");
+    }
 }

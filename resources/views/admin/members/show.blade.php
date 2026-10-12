@@ -68,6 +68,59 @@
         </div>
     </div>
 
+    @if(session('activation_code'))
+    <div class="alert alert-success border-2 shadow-sm rounded-4 p-4 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 24px;">
+                <i class="fas fa-key"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-1">Kode Aktivasi Aplikasi Mobile Berhasil Dibuat</h5>
+                <p class="mb-0 text-muted small">Berikan kode di bawah ini kepada member untuk aktivasi pertama kali di aplikasi mobile Hasya Gym.</p>
+            </div>
+        </div>
+        <hr class="my-3">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <span class="text-muted small d-block">KODE AKTIVASI (BERLAKU 24 JAM):</span>
+                <span class="display-6 fw-bold text-success font-monospace" style="letter-spacing: 3px;">{{ session('activation_code') }}</span>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-danger rounded-pill px-3 py-2"><i class="fas fa-clock me-1"></i> Berlaku s/d: {{ session('activation_expires_at') }}</span>
+                <div class="small text-muted mt-1">Kode ini hanya ditampilkan sekali.</div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <div class="card card-modern p-3 mb-4 bg-white border">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; font-size: 20px;">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-0">Akses Aplikasi Mobile Member</h6>
+                    <div class="small text-muted">
+                        @if($member->password)
+                            <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fas fa-check-circle me-1"></i> Akun Sudah Aktif (PIN Terpasang)</span>
+                        @elseif($member->activation_code && $member->activation_code_expires_at && $member->activation_code_expires_at->isFuture())
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="fas fa-hourglass-half me-1"></i> Menunggu Aktivasi (Kode aktif s/d {{ $member->activation_code_expires_at->format('d/m/Y H:i') }})</span>
+                        @else
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"><i class="fas fa-times-circle me-1"></i> Belum Aktivasi</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <form action="{{ route('admin.members.activation-code', $member->id) }}" method="POST" onsubmit="return confirm('Buat {{ $member->password ? 'kode aktivasi baru (akan mereset PIN yang ada)' : 'kode aktivasi sekali pakai' }} untuk member ini?');">
+                @csrf
+                <button type="submit" class="btn btn-outline-primary rounded-pill px-4 fw-medium shadow-sm">
+                    <i class="fas fa-key me-2"></i> {{ $member->password ? 'Buat Ulang Kode Aktivasi' : 'Buat Kode Aktivasi' }}
+                </button>
+            </form>
+        </div>
+    </div>
+
     <div class="row g-4 mb-4">
         <div class="col-md-4">
             <div class="card stat-card bg-white h-100">

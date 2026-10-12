@@ -54,6 +54,10 @@ Route::middleware(["auth"])->group(function () {
                 "exportPdf",
             ])->name("members.export.pdf");
             Route::resource("members", MemberController::class);
+            Route::post("/members/{member}/activation-code", [
+                MemberController::class,
+                "generateActivationCode",
+            ])->name("members.activation-code");
             Route::resource(
                 "packages",
                 \App\Http\Controllers\Admin\MembershipPackageController::class,
@@ -166,6 +170,10 @@ Route::middleware(["auth"])->group(function () {
                 \App\Http\Controllers\Kasir\CashierMemberController::class,
                 "show",
             ])->name("members.show");
+            Route::post("/members/{member}/activation-code", [
+                \App\Http\Controllers\Kasir\CashierMemberController::class,
+                "generateActivationCode",
+            ])->name("members.activation-code");
 
             // POS (Point of Sale)
             Route::get("/pos", [
