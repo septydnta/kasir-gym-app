@@ -203,10 +203,10 @@ class CashierMemberController extends Controller
             $plainCode .= $chars[random_int(0, strlen($chars) - 1)];
         }
 
-        $member->update([
+        $member->forceFill([
             'activation_code' => \Illuminate\Support\Facades\Hash::make($plainCode),
             'activation_code_expires_at' => now()->addHours(24),
-        ]);
+        ])->save();
 
         \App\Models\ActivityLog::create([
             'user_id' => \Illuminate\Support\Facades\Auth::id(),

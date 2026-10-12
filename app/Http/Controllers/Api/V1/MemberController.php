@@ -23,9 +23,12 @@ class MemberController extends Controller
      */
     public function me(Request $request): JsonResponse
     {
+        $member = $request->user();
+        $activeMembership = $this->membershipService->getActiveMembership($member);
+
         return response()->json([
             'message' => 'Data profil member berhasil diambil.',
-            'data' => new MemberProfileResource($request->user()),
+            'data' => (new MemberProfileResource($member))->withCalculatedStatus($activeMembership['status']),
         ]);
     }
 
@@ -47,10 +50,7 @@ class MemberController extends Controller
      */
     public function membershipHistory(Request $request): JsonResponse
     {
-        $perPage = (int) $request->input('per_page', 15);
-        if ($perPage < 1 || $perPage > 100) {
-            $perPage = 15;
-        }
+        $perPage = min(50, max(1, (int) $request->input('per_page', 15)));
 
         $history = $this->membershipService->getMembershipHistory($request->user(), $perPage);
 

@@ -25,13 +25,25 @@ class AuthController extends Controller
     public function activate(ActivateRequest $request): JsonResponse
     {
         $memberCode = trim($request->input('member_code'));
-        $lockoutKey = 'lockout:activate:' . $memberCode;
+        $userIpKey = 'lockout:activate:' . $memberCode . ':' . $request->ip();
+        $globalKey = 'lockout:activate:global:' . $memberCode;
 
-        if (RateLimiter::tooManyAttempts($lockoutKey, 5)) {
-            $seconds = RateLimiter::availableIn($lockoutKey);
+        // Cek lockout per member_code + IP (5 percobaan gagal berturut-turut)
+        if (RateLimiter::tooManyAttempts($userIpKey, 5)) {
+            $seconds = RateLimiter::availableIn($userIpKey);
             $minutes = ceil($seconds / 60);
             return response()->json([
-                'message' => "Terlalu banyak percobaan aktivasi gagal. Akun dikunci sementara. Silakan coba lagi dalam {$minutes} menit.",
+                'message' => "Terlalu banyak percobaan aktivasi gagal dari perangkat ini. Silakan coba lagi dalam {$minutes} menit.",
+                'data' => null,
+            ], 429);
+        }
+
+        // Cek lockout global per member_code (20 percobaan gagal)
+        if (RateLimiter::tooManyAttempts($globalKey, 20)) {
+            $seconds = RateLimiter::availableIn($globalKey);
+            $minutes = ceil($seconds / 60);
+            return response()->json([
+                'message' => "Aktivasi untuk akun ini dikunci sementara karena terlalu banyak percobaan gagal. Silakan coba lagi dalam {$minutes} menit.",
                 'data' => null,
             ], 429);
         }
@@ -45,7 +57,8 @@ class AuthController extends Controller
         $isExpired = !$member || !$member->activation_code_expires_at || $member->activation_code_expires_at->isPast();
 
         if (!$member || !$isValidCode || $isExpired) {
-            RateLimiter::hit($lockoutKey, 15 * 60);
+            RateLimiter::hit($userIpKey, 15 * 60);
+            RateLimiter::hit($globalKey, 15 * 60);
             return response()->json([
                 'message' => 'Kode member atau kode aktivasi tidak valid.',
                 'data' => null,
@@ -53,13 +66,15 @@ class AuthController extends Controller
         }
 
         // Aktivasi berhasil: bersihkan rate limiter
-        RateLimiter::clear($lockoutKey);
+        RateLimiter::clear($userIpKey);
+        RateLimiter::clear($globalKey);
 
-        // Update PIN dan kosongkan kode aktivasi
-        $member->password = $request->input('pin');
-        $member->activation_code = null;
-        $member->activation_code_expires_at = null;
-        $member->save();
+        // Update PIN dan kosongkan kode aktivasi menggunakan forceFill
+        $member->forceFill([
+            'password' => $request->input('pin'),
+            'activation_code' => null,
+            'activation_code_expires_at' => null,
+        ])->save();
 
         // Cabut semua token lama milik member
         $member->tokens()->delete();
@@ -76,13 +91,25 @@ class AuthController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $memberCode = trim($request->input('member_code'));
-        $lockoutKey = 'lockout:login:' . $memberCode;
+        $userIpKey = 'lockout:login:' . $memberCode . ':' . $request->ip();
+        $globalKey = 'lockout:login:global:' . $memberCode;
 
-        if (RateLimiter::tooManyAttempts($lockoutKey, 5)) {
-            $seconds = RateLimiter::availableIn($lockoutKey);
+        // Cek lockout per member_code + IP (5 percobaan gagal berturut-turut)
+        if (RateLimiter::tooManyAttempts($userIpKey, 5)) {
+            $seconds = RateLimiter::availableIn($userIpKey);
             $minutes = ceil($seconds / 60);
             return response()->json([
-                'message' => "Terlalu banyak percobaan login gagal. Akun dikunci sementara selama 15 menit. Silakan coba lagi dalam {$minutes} menit.",
+                'message' => "Terlalu banyak percobaan login gagal dari perangkat ini. Silakan coba lagi dalam {$minutes} menit.",
+                'data' => null,
+            ], 429);
+        }
+
+        // Cek lockout global per member_code (20 percobaan gagal)
+        if (RateLimiter::tooManyAttempts($globalKey, 20)) {
+            $seconds = RateLimiter::availableIn($globalKey);
+            $minutes = ceil($seconds / 60);
+            return response()->json([
+                'message' => "Akun dikunci sementara karena terlalu banyak percobaan login gagal. Silakan coba lagi dalam {$minutes} menit.",
                 'data' => null,
             ], 429);
         }
@@ -94,7 +121,8 @@ class AuthController extends Controller
         $isValidPin = Hash::check($request->input('pin'), $passwordToCheck);
 
         if (!$member || !$member->password || !$isValidPin) {
-            RateLimiter::hit($lockoutKey, 15 * 60);
+            RateLimiter::hit($userIpKey, 15 * 60);
+            RateLimiter::hit($globalKey, 15 * 60);
             return response()->json([
                 'message' => 'Kode member atau PIN salah.',
                 'data' => null,
@@ -102,7 +130,8 @@ class AuthController extends Controller
         }
 
         // Login berhasil: reset percobaan gagal
-        RateLimiter::clear($lockoutKey);
+        RateLimiter::clear($userIpKey);
+        RateLimiter::clear($globalKey);
 
         // Buat token Sanctum dengan ability 'member' dan masa berlaku 30 hari
         $expiresAt = now()->addDays(30);

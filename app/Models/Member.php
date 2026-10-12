@@ -5,11 +5,10 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Notifications\Notifiable;
 
 class Member extends Authenticatable
 {
-    use HasApiTokens, Notifiable;
+    use HasApiTokens;
 
     protected $fillable = [
         "name",
@@ -17,9 +16,6 @@ class Member extends Authenticatable
         "member_code",
         "age",
         "status",
-        "password",
-        "activation_code",
-        "activation_code_expires_at",
         "renewal_count",
         "daily_visit_count",
     ];
