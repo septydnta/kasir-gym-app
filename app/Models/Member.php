@@ -2,19 +2,38 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Notifications\Notifiable;
 
-class Member extends Model
+class Member extends Authenticatable
 {
+    use HasApiTokens, Notifiable;
+
     protected $fillable = [
         "name",
         "instagram",
         "member_code",
         "age",
         "status",
+        "password",
+        "activation_code",
+        "activation_code_expires_at",
         "renewal_count",
         "daily_visit_count",
+    ];
+
+    protected $hidden = [
+        "password",
+        "activation_code",
+        "activation_code_expires_at",
+        "remember_token",
+    ];
+
+    protected $casts = [
+        "password" => "hashed",
+        "activation_code_expires_at" => "datetime",
     ];
 
     public function attendances(): HasMany
