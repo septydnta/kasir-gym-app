@@ -42,7 +42,7 @@ class MemberMembershipService
             $isActive = true;
             $isGracePeriod = false;
         } else {
-            $daysPassed = (int) $today->diffInDays($activeUntil);
+            $daysPassed = (int) $activeUntil->diffInDays($today);
             if ($daysPassed <= 3) {
                 $status = 'grace_period';
                 $statusLabel = 'Masa Tenggang (Grace Period)';
