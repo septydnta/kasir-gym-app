@@ -31,7 +31,7 @@ class AuthController extends Controller
             // CEK ROLE PENGGUNA DAN ARAHKAN KE HALAMAN YANG TEPAT
             $userRole = Auth::user()->role;
 
-            if ($userRole === "admin") {
+            if (in_array($userRole, ["admin", "owner"], true)) {
                 return redirect()->intended("admin/dashboard");
             } elseif ($userRole === "kasir") {
                 return redirect()->intended("kasir/dashboard");

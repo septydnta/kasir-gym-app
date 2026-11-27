@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage; // Wajib ditambahkan untuk mengelola file
 
 class ProductController extends Controller
 {
@@ -28,7 +28,7 @@ class ProductController extends Controller
 
         $imagePath = null;
         if ($request->hasFile("image")) {
-            $imagePath = $request->file("image")->store("products", "public");
+            $imagePath = MediaStorage::storePublic($request->file("image"), "products");
         }
 
         Product::create([
@@ -42,7 +42,7 @@ class ProductController extends Controller
 
         return back()->with(
             "success",
-            "Produk beserta foto berhasil ditambahkan!",
+            "Produk berhasil ditambahkan!",
         );
     }
 
@@ -61,15 +61,11 @@ class ProductController extends Controller
 
         // Jika admin mengunggah foto baru
         if ($request->hasFile("image")) {
-            // Hapus foto lama jika ada
-            if (
-                $product->image &&
-                Storage::disk("public")->exists($product->image)
-            ) {
-                Storage::disk("public")->delete($product->image);
+            $newImagePath = MediaStorage::storePublic($request->file("image"), "products");
+            if ($newImagePath !== null) {
+                MediaStorage::delete($product->image);
+                $imagePath = $newImagePath;
             }
-            // Simpan foto baru
-            $imagePath = $request->file("image")->store("products", "public");
         }
 
         $product->update([
@@ -86,13 +82,8 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
-        // Hapus foto fisiknya dari folder storage
-        if (
-            $product->image &&
-            Storage::disk("public")->exists($product->image)
-        ) {
-            Storage::disk("public")->delete($product->image);
-        }
+        // Hapus foto fisiknya dari storage aktif
+        MediaStorage::delete($product->image);
 
         $product->delete();
         return back()->with("success", "Produk berhasil dihapus!");

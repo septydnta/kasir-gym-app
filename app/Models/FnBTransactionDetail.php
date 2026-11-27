@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FnBTransactionDetail extends Model
 {
+    protected $table = "fnb_transaction_details";
+
     protected $fillable = [
         "transaction_id",
         "product_id",

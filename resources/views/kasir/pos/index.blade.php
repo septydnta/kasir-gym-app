@@ -460,7 +460,7 @@
                                 <div class="col-md-6 col-xl-4">
                                     <div class="card h-100 p-3 shadow-sm rounded-4 border-light text-center package-card">
                                         @if ($product->image)
-                                            <img src="{{ asset('storage/' . $product->image) }}"
+                                            <img src="{{ \App\Support\MediaStorage::url($product->image) }}"
                                                 class="rounded-3 mb-3 shadow-sm"
                                                 style="height: 120px; object-fit: cover; width:100%;">
                                         @else

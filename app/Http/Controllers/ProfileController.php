@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -70,14 +70,11 @@ class ProfileController extends Controller
 
         // 3. Proses Upload Foto Profil
         if ($request->hasFile('photo')) {
-            // Hapus foto lama dari storage jika ada
-            if ($user->photo_profile && Storage::disk('public')->exists($user->photo_profile)) {
-                Storage::disk('public')->delete($user->photo_profile);
+            $path = MediaStorage::storePublic($request->file('photo'), 'profiles');
+            if ($path !== null) {
+                MediaStorage::delete($user->photo_profile);
+                $user->photo_profile = $path;
             }
-
-            // Simpan foto baru ke folder 'profiles' di disk 'public'
-            $path = $request->file('photo')->store('profiles', 'public');
-            $user->photo_profile = $path;
         }
 
         // 4. Update Biodata Lainnya

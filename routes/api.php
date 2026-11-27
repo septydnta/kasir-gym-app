@@ -3,12 +3,33 @@
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\MemberController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function () {
     return response()->json([
         'success' => true,
         'message' => 'Hasya Gym API berjalan',
+    ]);
+});
+
+Route::get('/cron/update-member-status', function (Request $request) {
+    $secret = (string) config('services.cron.secret');
+    $bearer = (string) $request->bearerToken();
+
+    if ($secret === '' || !hash_equals($secret, $bearer)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unauthorized',
+        ], 401);
+    }
+
+    Artisan::call('gym:update-member-status');
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Status member berhasil diperbarui.',
     ]);
 });
 

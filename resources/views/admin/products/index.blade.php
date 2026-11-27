@@ -93,7 +93,7 @@
                         <tr>
                             <td class="ps-3 text-center">
                                 @if($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}" class="product-thumb" alt="Foto">
+                                    <img src="{{ \App\Support\MediaStorage::url($product->image) }}" class="product-thumb" alt="Foto">
                                 @else
                                     <div class="product-placeholder"><i class="fas fa-image"></i></div>
                                 @endif

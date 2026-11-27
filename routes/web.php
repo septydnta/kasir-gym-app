@@ -87,10 +87,6 @@ Route::middleware(["auth"])->group(function () {
                 "products",
             ])->name("reports.products");
 
-            Route::get("/spk", [AdminSPKController::class, "index"])->name(
-                "spk.index",
-            );
-
             Route::resource(
                 "products",
                 \App\Http\Controllers\Admin\ProductController::class,
@@ -202,10 +198,6 @@ Route::middleware(["auth"])->group(function () {
             ])->name("pos.member-detail");
 
             // 👇👇👇 RUTE TIKET HARIAN BARU 👇👇👇
-            Route::get("/pos/harian", [
-                \App\Http\Controllers\Kasir\POSController::class,
-                "harian",
-            ])->name("pos.harian");
             // Mengizinkan GET dan POST pada rute yang sama
             Route::match(["get", "post"], "/pos/harian", [
                 \App\Http\Controllers\Kasir\POSController::class,

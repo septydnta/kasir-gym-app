@@ -116,7 +116,7 @@
 
                     <div class="profile-avatar-container">
                         @if($user->photo_profile)
-                            <img src="{{ asset('storage/' . $user->photo_profile) }}" alt="Foto Profil" class="profile-avatar-preview" id="avatarPreview">
+                            <img src="{{ \App\Support\MediaStorage::url($user->photo_profile) }}" alt="Foto Profil" class="profile-avatar-preview" id="avatarPreview">
                         @else
                             <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=f26822&color=fff&size=150" alt="Avatar" class="profile-avatar-preview" id="avatarPreview">
                         @endif

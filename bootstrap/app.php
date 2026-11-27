@@ -4,7 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'member.auth' => \App\Http\Middleware\EnsureMemberToken::class,
@@ -71,3 +72,26 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         });
     })->create();
+
+// Vercel serverless functions mount the project read-only; redirect storage to /tmp.
+if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || env('VERCEL')) {
+    $tmpStorage = '/tmp/storage';
+    foreach ([
+        $tmpStorage,
+        $tmpStorage.'/app/private',
+        $tmpStorage.'/app/public',
+        $tmpStorage.'/framework/cache/data',
+        $tmpStorage.'/framework/cache/laravel-excel',
+        $tmpStorage.'/framework/sessions',
+        $tmpStorage.'/framework/views',
+        $tmpStorage.'/fonts',
+        $tmpStorage.'/logs',
+    ] as $dir) {
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+    }
+    $app->useStoragePath($tmpStorage);
+}
+
+return $app;

@@ -77,7 +77,7 @@
                         <tr class="{{ $isCritical ? 'stock-critical' : '' }}">
                             <td class="ps-3 text-center">
                                 @if($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}" class="product-thumb" alt="Foto">
+                                    <img src="{{ \App\Support\MediaStorage::url($product->image) }}" class="product-thumb" alt="Foto">
                                 @else
                                     <div class="bg-light d-flex align-items-center justify-content-center text-muted rounded-3 mx-auto" style="width: 45px; height: 45px; border: 1px dashed #ccc;">
                                         <i class="fas fa-image"></i>

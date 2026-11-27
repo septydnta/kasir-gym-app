@@ -41,47 +41,48 @@ class MemberController extends Controller
             ->get();
 
         $filename = "Data_Member_Hasya_Gym_" . date("Ymd") . ".csv";
-        $handle = fopen("php://output", "w");
 
-        header("Content-Type: text/csv");
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        return response()->streamDownload(function () use ($members) {
+            $handle = fopen("php://output", "w");
 
-        // Header Kolom Excel
-        fputcsv($handle, [
-            "ID Member",
-            "Nama Lengkap",
-            "Akun Instagram",
-            "Usia",
-            "Status",
-            "Paket Permulaan/Terakhir",
-            "Masa Aktif",
-            "Total Kunjungan",
-        ]);
-
-        foreach ($members as $member) {
-            $latestTx = $member->membershipTransactions->first();
-            $packageName =
-                $latestTx && $latestTx->package
-                    ? $latestTx->package->name
-                    : "Belum Ada Paket";
-            $activeUntil = $latestTx
-                ? Carbon::parse($latestTx->active_until)->format("d-m-Y")
-                : "-";
-
+            // Header Kolom Excel
             fputcsv($handle, [
-                $member->member_code,
-                $member->name,
-                $member->instagram,
-                $member->age,
-                $member->status,
-                $packageName,
-                $activeUntil,
-                $member->attendances_count . "x",
+                "ID Member",
+                "Nama Lengkap",
+                "Akun Instagram",
+                "Usia",
+                "Status",
+                "Paket Permulaan/Terakhir",
+                "Masa Aktif",
+                "Total Kunjungan",
             ]);
-        }
 
-        fclose($handle);
-        exit();
+            foreach ($members as $member) {
+                $latestTx = $member->membershipTransactions->first();
+                $packageName =
+                    $latestTx && $latestTx->package
+                        ? $latestTx->package->name
+                        : "Belum Ada Paket";
+                $activeUntil = $latestTx
+                    ? Carbon::parse($latestTx->active_until)->format("d-m-Y")
+                    : "-";
+
+                fputcsv($handle, [
+                    $member->member_code,
+                    $member->name,
+                    $member->instagram,
+                    $member->age,
+                    $member->status,
+                    $packageName,
+                    $activeUntil,
+                    $member->attendances_count . "x",
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            "Content-Type" => "text/csv; charset=UTF-8",
+        ]);
     }
 
     // Fungsi Ekspor ke PDF

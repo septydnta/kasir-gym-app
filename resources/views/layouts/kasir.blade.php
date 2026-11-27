@@ -137,7 +137,7 @@
         </div>
         <a href="{{ route('profile.edit') }}" class="text-decoration-none">
             @if(Auth::user()->photo_profile)
-                <img src="{{ asset('storage/' . Auth::user()->photo_profile) }}" alt="Foto" class="rounded-circle border" style="width: 35px; height: 35px; object-fit: cover;">
+                <img src="{{ \App\Support\MediaStorage::url(Auth::user()->photo_profile) }}" alt="Foto" class="rounded-circle border" style="width: 35px; height: 35px; object-fit: cover;">
             @else
                 <div class="bg-light rounded-circle d-flex align-items-center justify-content-center border text-muted"
                     style="width: 35px; height: 35px;">
@@ -204,7 +204,7 @@
             <div class="bg-light rounded-4 p-3 mb-3 border border-secondary-subtle">
                 <div class="d-flex align-items-center">
                     @if(Auth::user()->photo_profile)
-                        <img src="{{ asset('storage/' . Auth::user()->photo_profile) }}" alt="Foto" class="rounded-circle me-3 shadow-sm" style="width: 40px; height: 40px; object-fit: cover;">
+                        <img src="{{ \App\Support\MediaStorage::url(Auth::user()->photo_profile) }}" alt="Foto" class="rounded-circle me-3 shadow-sm" style="width: 40px; height: 40px; object-fit: cover;">
                     @else
                         <div class="bg-white border rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
                             style="width: 40px; height: 40px;">

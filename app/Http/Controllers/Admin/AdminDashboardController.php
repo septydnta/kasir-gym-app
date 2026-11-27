@@ -50,7 +50,15 @@ class AdminDashboardController extends Controller
         // Total Omzet Keseluruhan (Membership + F&B)
         $monthlyTotalRevenue = Transaction::whereBetween("created_at", [$startOfMonth, $endOfMonth])->sum("total_amount");
 
+        $startOfLastMonth = Carbon::now()->subMonthNoOverflow()->startOfMonth();
+        $endOfLastMonth = Carbon::now()->subMonthNoOverflow()->endOfMonth();
+        $lastMonthRevenue = Transaction::whereBetween("created_at", [$startOfLastMonth, $endOfLastMonth])->sum("total_amount");
+        $revenueVsLastMonthPct = $lastMonthRevenue > 0
+            ? round(($monthlyTotalRevenue / $lastMonthRevenue) * 100)
+            : ($monthlyTotalRevenue > 0 ? 100 : 0);
+
         $dailySales = Transaction::whereDate("created_at", $today)->sum("total_amount");
+        $yesterdaySales = Transaction::whereDate("created_at", $today->copy()->subDay())->sum("total_amount");
 
         // Quota Member Bulanan (Maks 215)
         $quotaMax = 215;
@@ -95,7 +103,7 @@ class AdminDashboardController extends Controller
             ->whereHas('membershipTransactions', function($q) use ($today) {
                 $q->whereBetween('active_until', [$today, $today->copy()->addDays(3)]);
             })->with(['membershipTransactions' => function($q) {
-                $q->orderBy('active_until', 'desc');
+                $q->with('package')->orderBy('active_until', 'desc');
             }])->get();
 
         // Membership Kadaluarsa
@@ -103,15 +111,19 @@ class AdminDashboardController extends Controller
             ->whereHas('membershipTransactions', function($q) use ($today) {
                 $q->where('active_until', '<', $today);
             })->with(['membershipTransactions' => function($q) {
-                $q->orderBy('active_until', 'desc');
+                $q->with('package')->orderBy('active_until', 'desc');
             }])->get();
 
         // Membership Baru Bulan Ini
         $newMembersThisMonth = Member::whereBetween('created_at', [$startOfMonth, $endOfMonth])->get();
 
-        // Top Products for F&B
+        // Top Products for F&B berdasarkan total kuantitas terjual
         $topProducts = Product::whereIn('type', ['minuman', 'makanan'])
-            ->orderBy('stock', 'asc')
+            ->whereHas('fnbTransactionDetails', function($q) {
+                $q->where('quantity', '>', 0);
+            })
+            ->withSum('fnbTransactionDetails as total_sold', 'quantity')
+            ->orderByDesc('total_sold')
             ->take(5)
             ->get();
 
@@ -133,6 +145,8 @@ class AdminDashboardController extends Controller
                 "monthlyVisits",
                 "monthlyHarianTickets",
                 "monthlyTotalRevenue",
+                "lastMonthRevenue",
+                "revenueVsLastMonthPct",
                 "quotaMax",
                 "quotaFilled",
                 "quotaPercentage",
@@ -141,6 +155,7 @@ class AdminDashboardController extends Controller
                 "countGrace",
                 "countNonaktif",
                 "dailySales",
+                "yesterdaySales",
                 "visitLabels",
                 "visitData",
                 "revenueLabels",

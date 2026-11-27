@@ -108,6 +108,41 @@
             flex-grow: 1;
         }
 
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 999;
+        }
+
+        .sidebar-backdrop.show {
+            display: block;
+        }
+
+        @media (max-width: 991.98px) {
+            #sidebar {
+                transform: translateX(-100%);
+            }
+
+            #sidebar.show {
+                transform: translateX(0);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            }
+
+            #main-content {
+                margin-left: 0;
+            }
+
+            .topbar {
+                padding: 0 16px;
+            }
+
+            .content-area {
+                padding: 18px 16px;
+            }
+        }
+
         @media print {
             #sidebar, .topbar {
                 display: none !important;
@@ -125,12 +160,15 @@
 
 <body>
 
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
     <div id="sidebar" class="d-flex flex-column py-3 px-2">
-        <div class="px-3 mb-4 mt-2 text-center text-md-start">
+        <div class="px-3 mb-4 mt-2 d-flex align-items-center justify-content-between">
             <a href="{{ route('admin.dashboard') }}" class="brand-logo">
                 <img src="{{ asset('images/logo.png') }}" alt="Hasya Gym Logo" style="width: 35px; height: 35px; object-fit: contain; border-radius: 8px;">
                 <span>HASYA <span style="color: #f26822;">GYM</span></span>
             </a>
+            <button type="button" class="btn-close d-lg-none" id="sidebarClose" aria-label="Tutup menu"></button>
         </div>
 
         <ul class="nav flex-column mb-auto">
@@ -208,15 +246,14 @@
                     <i class="fas fa-chart-line fa-fw me-2"></i> Laporan Laba Rugi
                 </a>
             </li>
-        </ul>
 
-        <li class="sidebar-heading">Pengaturan Sistem</li>
-        <li class="nav-item">
-            <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"
-                href="{{ route('admin.users.index') }}">
-                <i class="fas fa-users-cog fa-fw me-2"></i> Manajemen User
-            </a>
-        </li>
+            <li class="sidebar-heading">Pengaturan Sistem</li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"
+                    href="{{ route('admin.users.index') }}">
+                    <i class="fas fa-users-cog fa-fw me-2"></i> Manajemen User
+                </a>
+            </li>
         </ul>
         <hr class="text-muted opacity-25 mx-3 mt-4 mb-3">
         <div class="px-3 mb-4">
@@ -233,7 +270,10 @@
 
     <div id="main-content">
         <header class="topbar">
-            <div>
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="btn btn-light border d-lg-none" id="sidebarToggle" aria-label="Buka menu">
+                    <i class="fas fa-bars"></i>
+                </button>
                 <h5 class="mb-0 fw-bold text-dark d-none d-md-block">Panel Pengelola Hasya Gym</h5>
             </div>
 
@@ -241,7 +281,7 @@
                 <a href="#"
                     class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark fw-medium"
                     id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                    <img src="{{ Auth::user()->photo_profile ? asset('storage/' . Auth::user()->photo_profile) : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name ?? 'Admin') . '&background=f26822&color=fff' }}"
+                    <img src="{{ Auth::user()->photo_profile ? \App\Support\MediaStorage::url(Auth::user()->photo_profile) : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name ?? 'Admin') . '&background=f26822&color=fff' }}"
                         alt="User" width="35" height="35" class="rounded-circle me-2 shadow-sm" style="object-fit: cover;">
                     {{ Auth::user()->name ?? 'Administrator' }}
                 </a>
@@ -278,6 +318,27 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function () {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            const closeBtn = document.getElementById('sidebarClose');
+
+            function closeSidebar() {
+                sidebar?.classList.remove('show');
+                backdrop?.classList.remove('show');
+            }
+
+            toggleBtn?.addEventListener('click', function () {
+                sidebar?.classList.add('show');
+                backdrop?.classList.add('show');
+            });
+
+            closeBtn?.addEventListener('click', closeSidebar);
+            backdrop?.addEventListener('click', closeSidebar);
+        })();
+    </script>
 </body>
 
 </html>
